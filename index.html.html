@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keep Telling the Stories</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a0804; font-family:'Georgia',serif; overflow:hidden; width:100vw; height:100vh; }
+#stage { position:relative; width:100%; height:100%; }
+.scene { position:absolute; inset:0; opacity:0; transition:opacity 1.5s ease; pointer-events:none; }
+.scene.active { opacity:1; pointer-events:all; }
+#s1,#s3 { background:radial-gradient(ellipse at 50% 60%,#2a1f10 0%,#0d0905 100%); }
+.room-wall { position:absolute; top:0; left:0; right:0; height:65%; background:linear-gradient(180deg,#1c1409,#2a1f10); }
+.room-floor { position:absolute; bottom:0; left:0; right:0; height:35%; background:linear-gradient(180deg,#1a1208,#0d0905); }
+.baseboard { position:absolute; bottom:35%; left:0; right:0; height:3px; background:#4a3520; }
+.window { position:absolute; top:8%; left:50%; transform:translateX(-50%); width:120px; height:160px; }
+.wf { width:100%; height:100%; border:6px solid #3a2a15; background:radial-gradient(ellipse,#c8a96030,#4a3a2010); position:relative; }
+.wch { position:absolute; top:50%; left:0; right:0; height:4px; background:#3a2a15; transform:translateY(-50%); }
+.wcv { position:absolute; left:50%; top:0; bottom:0; width:4px; background:#3a2a15; transform:translateX(-50%); }
+.casket { position:absolute; bottom:35%; left:50%; transform:translateX(-50%); width:220px; }
+.cb { width:100%; height:80px; background:linear-gradient(180deg,#5c3d1e,#3a2510); border-radius:6px 6px 4px 4px; position:relative; box-shadow:0 4px 20px #00000080; }
+.cl2 { position:absolute; top:-10px; left:-4px; right:-4px; height:30px; background:linear-gradient(180deg,#7a5228,#5c3d1e); border-radius:8px 8px 4px 4px; }
+.ct { position:absolute; bottom:15px; left:10px; right:10px; height:2px; background:#c8a060; }
+.cp { position:absolute; bottom:5px; left:50%; transform:translateX(-50%); font-size:7px; color:#c8a060; letter-spacing:1px; white-space:nowrap; }
+.flag-wrap { position:absolute; top:-52px; left:18px; }
+.candle { position:absolute; }
+.candle-body { width:10px; height:30px; background:#f0e8d0; border-radius:2px; }
+.cf { width:8px; height:12px; background:radial-gradient(ellipse,#ffe080,#ff8020 60%,transparent); border-radius:50% 50% 30% 30%; position:absolute; top:-10px; left:1px; animation:flicker 2s ease-in-out infinite alternate; }
+.cg { position:absolute; top:-30px; left:-15px; width:40px; height:40px; background:radial-gradient(ellipse,#ffe08030,transparent 70%); animation:flicker 2s ease-in-out infinite alternate; }
+@keyframes flicker { 0%{transform:scaleY(1) scaleX(1)} 50%{transform:scaleY(.85) scaleX(1.1)} 100%{transform:scaleY(1.1) scaleX(.9)} }
+.chair { position:absolute; bottom:35%; }
+.chair-body { width:40px; height:30px; background:#3a2510; border-radius:3px 3px 0 0; position:relative; }
+.chair-back { position:absolute; top:-25px; left:5px; right:5px; height:28px; background:#3a2510; border-radius:3px 3px 0 0; }
+.cleg { position:absolute; bottom:-18px; width:4px; height:18px; background:#2a1a08; }
+.lv { position:absolute; bottom:35%; }
+.vase { width:18px; height:25px; background:linear-gradient(180deg,#8a9a8a,#6a7a6a); border-radius:3px 3px 6px 6px; }
+.lily { position:absolute; top:-20px; }
+.ls { width:2px; height:18px; background:#4a6a3a; margin:0 auto; }
+.lf { width:14px; height:10px; background:#f0f0e0; border-radius:50%; position:relative; left:-6px; }
+.frame { position:absolute; width:40px; height:50px; border:3px solid #5c3d1e; background:#1a1208; }
+.vignette { position:fixed; inset:0; background:radial-gradient(ellipse at 50% 50%,transparent 40%,#00000090 100%); pointer-events:none; z-index:10; }
+.fig { position:relative; display:inline-block; }
+.fb2 { border-radius:4px 4px 0 0; }
+.fh { border-radius:50%; position:absolute; }
+.fl { display:flex; position:absolute; bottom:-30px; }
+.fleg { border-radius:0 0 3px 3px; }
+.fa { position:absolute; border-radius:4px; }
+#s2 { background:radial-gradient(ellipse at 50% 30%,#0a1f08,#020a02); overflow:hidden; }
+.rain { position:absolute; inset:0; overflow:hidden; }
+.rdrop { position:absolute; width:1px; background:linear-gradient(180deg,transparent,#6ab0ff60); animation:fall linear infinite; }
+@keyframes fall { 0%{top:-5%} 100%{top:105%} }
+.mist { position:absolute; height:60px; background:linear-gradient(180deg,transparent,#a0c0a020,transparent); animation:mistD 8s ease-in-out infinite alternate; }
+@keyframes mistD { 0%{transform:translateX(-30px);opacity:.3} 100%{transform:translateX(30px);opacity:.7} }
+.ghost-s { position:absolute; bottom:30%; opacity:0; transition:opacity 2s ease; }
+.helmet { position:absolute; top:-6px; left:1px; width:24px; height:14px; background:#3a4a2a; border-radius:50% 50% 0 0; }
+
+/* ── SCENE 4 ── */
+#s4 { background:linear-gradient(180deg,#050210 0%,#050403 60%); }
+
+/* heaven glow at top */
+#heaven-glow { position:absolute; top:0; left:50%; transform:translateX(-50%); width:300px; height:200px; background:radial-gradient(ellipse at 50% 0%,#fff8e050 0%,#c8a06020 40%,transparent 70%); opacity:0; transition:opacity 3s ease; pointer-events:none; }
+
+/* John's ghost rising */
+#ghost-john { position:absolute; bottom:28%; left:55%; opacity:0; transition:opacity 1.5s ease; }
+#ghost-john .fig-wrap { position:relative; }
+/* waving arm animation */
+@keyframes wave { 0%{transform:rotate(-20deg)} 40%{transform:rotate(40deg)} 70%{transform:rotate(-10deg)} 100%{transform:rotate(30deg)} }
+#ghost-john .wave-arm { animation:wave 0.9s ease-in-out infinite; transform-origin:top left; }
+/* rising animation */
+@keyframes riseUp { 0%{bottom:28%;opacity:0.8} 100%{bottom:85%;opacity:0} }
+#ghost-john.rising { animation:riseUp 4s ease-in forwards; }
+/* ghost glow */
+#ghost-john .ghost-glow { position:absolute; inset:-20px; background:radial-gradient(ellipse,#c8f0ff30 0%,transparent 70%); border-radius:50%; pointer-events:none; }
+
+/* Mya alone bottom-center */
+#mya-s4 { position:absolute; bottom:18%; left:50%; transform:translateX(-50%); }
+
+/* caption area — fixed zone above controls, below mid-screen */
+.subtitle {
+  position:absolute;
+  bottom:58px;
+  left:50%; transform:translateX(-50%);
+  width:80%; max-width:560px;
+  text-align:center;
+  color:#e8d8b0;
+  font-size:13px;
+  font-style:italic;
+  line-height:1.7;
+  opacity:0;
+  transition:opacity .5s ease;
+  background:rgba(0,0,0,0.55);
+  padding:10px 18px;
+  border-radius:8px;
+  pointer-events:none;
+  z-index:5;
+}
+.subtitle.show { opacity:1; }
+.spkr { font-size:10px; color:#c8a060; display:block; margin-bottom:3px; letter-spacing:1.5px; text-transform:uppercase; }
+
+/* final words — positioned well above subtitle zone */
+.final-text {
+  position:absolute;
+  top:12%;
+  left:50%; transform:translateX(-50%);
+  color:#c8a060;
+  font-size:16px;
+  font-style:italic;
+  text-align:center;
+  opacity:0;
+  transition:opacity 2s ease;
+  line-height:2;
+  width:75%;
+  text-shadow:0 0 30px #c8a06060;
+  pointer-events:none;
+}
+
+.bell-r { position:absolute; top:38%; left:50%; transform:translateX(-50%); color:#c8a06070; font-size:28px; opacity:0; pointer-events:none; }
+@keyframes bellA { 0%{opacity:0;transform:translateX(-50%) scale(.8)} 30%{opacity:.9} 100%{opacity:0;transform:translateX(-50%) scale(1.4)} }
+
+.scene-label { position:absolute; top:6%; left:50%; transform:translateX(-50%); color:#c8a06070; font-size:10px; letter-spacing:3px; text-transform:uppercase; pointer-events:none; }
+
+#controls { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); z-index:20; display:flex; align-items:center; gap:8px; flex-wrap:nowrap; justify-content:center; background:#0d0a06ee; padding:7px 14px; border-radius:30px; border:1px solid #4a352030; }
+.dot { width:8px; height:8px; border-radius:50%; background:#4a3520; cursor:pointer; transition:background .3s; flex-shrink:0; }
+.dot.active { background:#c8a060; }
+.cbtn { background:none; border:1px solid #c8a06080; color:#c8a060; font-family:Georgia,serif; font-size:11px; padding:5px 11px; border-radius:20px; cursor:pointer; letter-spacing:1px; transition:all .3s; white-space:nowrap; }
+.cbtn:hover { background:#c8a06020; border-color:#c8a060; }
+
+#overlay { position:fixed; inset:0; background:#000; z-index:30; pointer-events:none; }
+#title-card { position:fixed; inset:0; background:#050403; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:35; transition:opacity 2s ease; padding:20px; text-align:center; }
+#title-card h1 { color:#c8a060; font-size:26px; font-style:italic; letter-spacing:2px; line-height:1.5; }
+#title-card p { color:#7a6040; font-size:12px; margin-top:10px; letter-spacing:3px; }
+#title-card .note { color:#5a4a30; font-size:11px; margin-top:14px; max-width:340px; line-height:1.6; }
+#title-card .sbtn { margin-top:28px; background:none; border:1px solid #c8a06080; color:#c8a060; font-family:Georgia,serif; font-size:13px; padding:10px 32px; border-radius:20px; cursor:pointer; letter-spacing:2px; transition:all .3s; }
+#title-card .sbtn:hover { background:#c8a06020; border-color:#c8a060; }
+.dust { position:absolute; border-radius:50%; background:#c8a06030; animation:drift linear infinite; }
+@keyframes drift { 0%{transform:translateY(0);opacity:0} 20%{opacity:1} 80%{opacity:.5} 100%{transform:translateY(-80px) translateX(20px);opacity:0} }
+@keyframes leafW { 0%{left:-20px} 100%{left:110%;transform:rotate(720deg) translateY(-20px)} }
+#narr-ind { position:fixed; top:14px; right:16px; z-index:20; display:flex; align-items:center; gap:6px; color:#c8a06070; font-size:10px; letter-spacing:1px; opacity:0; transition:opacity .4s; }
+#narr-ind.on { opacity:1; }
+.ndot { width:6px; height:6px; border-radius:50%; background:#c8a060; animation:npulse 1s ease-in-out infinite; }
+@keyframes npulse { 0%,100%{opacity:.3;transform:scale(.8)} 50%{opacity:1;transform:scale(1.2)} }
+
+/* star particles for heaven */
+.star-p { position:absolute; border-radius:50%; background:#ffe8a0; animation:starDrift linear infinite; }
+@keyframes starDrift { 0%{opacity:0;transform:translateY(0)} 20%{opacity:1} 80%{opacity:.6} 100%{opacity:0;transform:translateY(-120px) translateX(15px)} }
+</style>
+</head>
+<body>
+<div id="overlay" style="opacity:1;transition:none"></div>
+<div class="vignette"></div>
+<div id="narr-ind"><div class="ndot"></div>&nbsp;SPEAKING</div>
+
+<div id="title-card">
+  <h1>"Keep Telling the Stories"</h1>
+  <p>A SHORT ANIMATED STORY</p>
+  <p class="note">🔊 Character voices play automatically. Use Chrome or Edge for best results.</p>
+  <button class="sbtn" onclick="startStory()">▶ Begin</button>
+</div>
+
+<div id="stage">
+  <!-- SCENE 1 -->
+  <div class="scene" id="s1">
+    <div class="scene-label">The Funeral Home</div>
+    <div class="room-wall"></div><div class="room-floor"></div><div class="baseboard"></div>
+    <div class="window"><div class="wf"><div class="wch"></div><div class="wcv"></div></div></div>
+    <div class="frame" style="top:15%;left:18%"></div><div class="frame" style="top:12%;left:28%"></div>
+    <div class="frame" style="top:15%;right:18%"></div><div class="frame" style="top:12%;right:28%"></div>
+    <div class="casket">
+      <div class="flag-wrap">
+        <svg width="72" height="48" viewBox="0 0 72 48" xmlns="http://www.w3.org/2000/svg">
+          <rect width="72" height="48" fill="#B22234"/>
+          <rect y="3.7" width="72" height="3.7" fill="white"/><rect y="11.1" width="72" height="3.7" fill="white"/>
+          <rect y="18.5" width="72" height="3.7" fill="white"/><rect y="25.9" width="72" height="3.7" fill="white"/>
+          <rect y="33.3" width="72" height="3.7" fill="white"/><rect y="40.7" width="72" height="3.7" fill="white"/>
+          <rect width="29" height="25.9" fill="#3C3B6E"/>
+          <g fill="white" font-size="4" text-anchor="middle">
+            <text x="4" y="6">★</text><text x="10" y="6">★</text><text x="16" y="6">★</text><text x="22" y="6">★</text><text x="28" y="6">★</text>
+            <text x="7" y="11">★</text><text x="13" y="11">★</text><text x="19" y="11">★</text><text x="25" y="11">★</text>
+            <text x="4" y="16">★</text><text x="10" y="16">★</text><text x="16" y="16">★</text><text x="22" y="16">★</text><text x="28" y="16">★</text>
+            <text x="7" y="21">★</text><text x="13" y="21">★</text><text x="19" y="21">★</text><text x="25" y="21">★</text>
+          </g>
+        </svg>
+      </div>
+      <div class="cb"><div class="cl2"></div><div class="ct"></div><div class="cp">JOHN GLAZIERS</div></div>
+    </div>
+    <div class="candle" style="bottom:37%;left:calc(50% - 138px)"><div class="cg"></div><div class="candle-body"></div><div class="cf"></div></div>
+    <div class="candle" style="bottom:37%;left:calc(50% + 128px)"><div class="cg"></div><div class="candle-body"></div><div class="cf"></div></div>
+    <div class="lv" style="left:10%"><div class="vase"></div><div class="lily"><div class="ls"></div><div class="lf"></div></div></div>
+    <div class="lv" style="right:10%"><div class="vase"></div><div class="lily"><div class="ls"></div><div class="lf"></div></div></div>
+    <div class="chair" style="left:18%"><div class="chair-back"></div><div class="chair-body"><div class="cleg" style="left:4px"></div><div class="cleg" style="left:14px"></div><div class="cleg" style="right:14px"></div><div class="cleg" style="right:4px"></div></div></div>
+    <div class="chair" style="right:18%"><div class="chair-back"></div><div class="chair-body"><div class="cleg" style="left:4px"></div><div class="cleg" style="left:14px"></div><div class="cleg" style="right:14px"></div><div class="cleg" style="right:4px"></div></div></div>
+    <!-- PAPA -->
+    <div id="papa-s1" style="position:absolute;bottom:36%;left:calc(50% - 155px)">
+      <div class="fig">
+        <div class="fb2" style="width:38px;height:55px;background:#2a2a3a;position:relative;">
+          <div class="fa" style="top:5px;left:-13px;width:14px;height:36px;background:#2a2a3a;transform:rotate(10deg)"></div>
+          <div class="fa" style="top:5px;right:-13px;width:14px;height:36px;background:#2a2a3a;transform:rotate(-10deg)"></div>
+        </div>
+        <div class="fh" style="width:28px;height:28px;background:#c8a070;top:-30px;left:5px">
+          <div style="position:absolute;bottom:2px;left:0;width:7px;height:10px;background:#888;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;bottom:2px;right:0;width:7px;height:10px;background:#888;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;top:0;left:6px;right:6px;height:6px;background:#b89060;border-radius:50% 50% 0 0"></div>
+        </div>
+        <div class="fl" style="gap:4px"><div class="fleg" style="width:15px;height:28px;background:#2a2a3a"></div><div class="fleg" style="width:15px;height:28px;background:#2a2a3a"></div></div>
+      </div>
+    </div>
+    <!-- MYA -->
+    <div id="mya-s1" style="position:absolute;bottom:36%;left:calc(50% - 105px);opacity:0;transition:opacity 1.2s ease">
+      <div class="fig">
+        <div class="fb2" style="width:30px;height:48px;background:#3a2a4a;position:relative;">
+          <div class="fa" style="top:5px;left:-11px;width:12px;height:32px;background:#3a2a4a;transform:rotate(12deg)"></div>
+          <div class="fa" style="top:5px;right:-11px;width:12px;height:32px;background:#3a2a4a;transform:rotate(-12deg)"></div>
+        </div>
+        <div class="fh" style="width:26px;height:26px;background:#b87040;top:-28px;left:2px">
+          <div style="position:absolute;top:0;left:0;right:0;height:12px;background:#1a0808;border-radius:50% 50% 0 0"></div>
+          <div style="position:absolute;top:10px;left:-4px;width:5px;height:26px;background:#1a0808;border-radius:3px"></div>
+          <div style="position:absolute;top:34px;left:-4px;width:5px;height:5px;background:#1a0808;border-radius:50%"></div>
+          <div style="position:absolute;top:10px;right:-4px;width:5px;height:26px;background:#1a0808;border-radius:3px"></div>
+          <div style="position:absolute;top:34px;right:-4px;width:5px;height:5px;background:#1a0808;border-radius:50%"></div>
+          <div style="position:absolute;top:15px;left:-4px;width:5px;height:1px;background:#2a1010"></div>
+          <div style="position:absolute;top:20px;left:-4px;width:5px;height:1px;background:#2a1010"></div>
+          <div style="position:absolute;top:25px;left:-4px;width:5px;height:1px;background:#2a1010"></div>
+          <div style="position:absolute;top:15px;right:-4px;width:5px;height:1px;background:#2a1010"></div>
+          <div style="position:absolute;top:20px;right:-4px;width:5px;height:1px;background:#2a1010"></div>
+          <div style="position:absolute;top:25px;right:-4px;width:5px;height:1px;background:#2a1010"></div>
+        </div>
+        <div class="fl" style="gap:2px"><div class="fleg" style="width:12px;height:26px;background:#2a3a5a"></div><div class="fleg" style="width:12px;height:26px;background:#2a3a5a"></div></div>
+      </div>
+    </div>
+    <div class="subtitle" id="sub-s1"></div>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="s2">
+    <div class="scene-label">Vietnam — Memory</div>
+    <div class="rain" id="rain-c"></div>
+    <div class="mist" style="bottom:42%;left:0;right:0;width:100%"></div>
+    <div class="mist" style="bottom:52%;left:0;right:0;width:100%;animation-delay:3s"></div>
+    <div style="position:absolute;bottom:0;left:0;right:0;height:45%;background:linear-gradient(180deg,#0a2008,#051005)"></div>
+    <div style="position:absolute;bottom:28%;left:-2%"><div style="width:120px;height:80px;border-radius:0 80% 0 80%;background:#1a4a0a;transform:rotate(-20deg)"></div></div>
+    <div style="position:absolute;bottom:24%;right:-2%"><div style="width:100px;height:70px;border-radius:0 80% 0 80%;background:#1a4a0a;transform:rotate(30deg) scaleX(-1)"></div></div>
+    <div style="position:absolute;bottom:0;left:8%;width:28px;height:65%;background:linear-gradient(90deg,#1a0a05,#2a1508,#1a0a05);border-radius:5px"></div>
+    <div style="position:absolute;bottom:0;right:10%;width:22px;height:55%;background:linear-gradient(90deg,#1a0a05,#2a1508,#1a0a05);border-radius:5px"></div>
+    <div class="ghost-s" id="gh1" style="left:55%">
+      <div class="fig">
+        <div class="fb2" style="width:36px;height:52px;background:#4a5a3a80"></div>
+        <div class="fh" style="width:26px;height:26px;background:#8a706080;top:-28px;left:5px"><div class="helmet"></div></div>
+        <div class="fl" style="gap:4px;bottom:-28px"><div class="fleg" style="width:14px;height:28px;background:#4a5a3a80"></div><div class="fleg" style="width:14px;height:28px;background:#4a5a3a80"></div></div>
+      </div>
+    </div>
+    <div class="ghost-s" id="gh2" style="left:66%">
+      <div class="fig">
+        <div class="fb2" style="width:34px;height:50px;background:#4a5a3a50"></div>
+        <div class="fh" style="width:24px;height:24px;background:#8a706050;top:-26px;left:5px"><div class="helmet" style="background:#3a4a2a55"></div></div>
+        <div class="fl" style="gap:4px;bottom:-26px"><div class="fleg" style="width:13px;height:26px;background:#4a5a3a50"></div><div class="fleg" style="width:13px;height:26px;background:#4a5a3a50"></div></div>
+      </div>
+    </div>
+    <div class="ghost-s" id="gh3" style="left:74%">
+      <div class="fig">
+        <div class="fb2" style="width:32px;height:48px;background:#4a5a3a35"></div>
+        <div class="fh" style="width:22px;height:22px;background:#8a706035;top:-24px;left:5px"><div class="helmet" style="background:#3a4a2a35"></div></div>
+        <div class="fl" style="gap:3px;bottom:-24px"><div class="fleg" style="width:12px;height:24px;background:#4a5a3a35"></div><div class="fleg" style="width:12px;height:24px;background:#4a5a3a35"></div></div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:30%;left:22%;opacity:.65">
+      <div class="fig">
+        <div class="fb2" style="width:38px;height:55px;background:#2a2a3a"></div>
+        <div class="fh" style="width:28px;height:28px;background:#c8a070;top:-30px;left:5px">
+          <div style="position:absolute;bottom:2px;left:0;width:7px;height:10px;background:#888;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;bottom:2px;right:0;width:7px;height:10px;background:#888;border-radius:0 0 3px 3px"></div>
+        </div>
+        <div class="fl" style="gap:4px"><div class="fleg" style="width:15px;height:28px;background:#2a2a3a"></div><div class="fleg" style="width:15px;height:28px;background:#2a2a3a"></div></div>
+      </div>
+    </div>
+    <div class="subtitle" id="sub-s2"></div>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="s3">
+    <div class="scene-label">The Last Goodbye</div>
+    <div class="room-wall" style="background:linear-gradient(180deg,#100e08,#1a1610)"></div>
+    <div class="room-floor" style="background:linear-gradient(180deg,#0d0b08,#080604)"></div>
+    <div class="baseboard"></div>
+    <div class="casket" style="opacity:.35"><div class="cb"><div class="cl2"></div></div></div>
+    <div class="candle" style="bottom:37%;left:calc(50% - 70px)"><div class="cg"></div><div class="candle-body"></div><div class="cf"></div></div>
+    <div id="papa-s3" style="position:absolute;bottom:36%;left:calc(50% - 95px);transition:opacity 2.5s ease">
+      <div class="fig">
+        <div class="fb2" style="width:38px;height:55px;background:#2a2a3a;position:relative;">
+          <div class="fa" style="top:5px;left:-13px;width:14px;height:36px;background:#2a2a3a;transform:rotate(10deg)"></div>
+          <div class="fa" style="top:5px;right:-13px;width:14px;height:36px;background:#2a2a3a;transform:rotate(-10deg)"></div>
+        </div>
+        <div class="fh" style="width:28px;height:28px;background:#c8a070;top:-30px;left:5px">
+          <div style="position:absolute;bottom:2px;left:0;width:7px;height:10px;background:#888;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;bottom:2px;right:0;width:7px;height:10px;background:#888;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;top:0;left:6px;right:6px;height:6px;background:#b89060;border-radius:50% 50% 0 0"></div>
+        </div>
+        <div class="fl" style="gap:4px"><div class="fleg" style="width:15px;height:28px;background:#2a2a3a"></div><div class="fleg" style="width:15px;height:28px;background:#2a2a3a"></div></div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:36%;left:calc(50% - 30px)">
+      <div class="fig">
+        <div class="fb2" style="width:30px;height:48px;background:#3a2a4a;position:relative;">
+          <div class="fa" style="top:5px;left:-11px;width:12px;height:32px;background:#3a2a4a;transform:rotate(25deg)"></div>
+          <div class="fa" style="top:5px;right:-11px;width:12px;height:32px;background:#3a2a4a;transform:rotate(-25deg)"></div>
+        </div>
+        <div class="fh" style="width:26px;height:26px;background:#b87040;top:-28px;left:2px">
+          <div style="position:absolute;top:0;left:0;right:0;height:12px;background:#1a0808;border-radius:50% 50% 0 0"></div>
+          <div style="position:absolute;top:10px;left:-4px;width:5px;height:26px;background:#1a0808;border-radius:3px"></div>
+          <div style="position:absolute;top:34px;left:-4px;width:5px;height:5px;background:#1a0808;border-radius:50%"></div>
+          <div style="position:absolute;top:10px;right:-4px;width:5px;height:26px;background:#1a0808;border-radius:3px"></div>
+          <div style="position:absolute;top:34px;right:-4px;width:5px;height:5px;background:#1a0808;border-radius:50%"></div>
+        </div>
+        <div class="fl" style="gap:2px"><div class="fleg" style="width:12px;height:26px;background:#2a3a5a"></div><div class="fleg" style="width:12px;height:26px;background:#2a3a5a"></div></div>
+      </div>
+    </div>
+    <div class="subtitle" id="sub-s3"></div>
+  </div>
+
+  <!-- SCENE 4: FINAL -->
+  <div class="scene" id="s4">
+    <div class="scene-label">Goodbye</div>
+
+    <!-- Heaven glow top -->
+    <div id="heaven-glow"></div>
+
+    <!-- Star particles -->
+    <div id="star-container"></div>
+
+    <!-- Wind leaves -->
+    <div id="wind-leaves"></div>
+
+    <!-- Bell -->
+    <div class="bell-r" id="bell-r">♪</div>
+
+    <!-- John's ghost — appears then rises waving -->
+    <div id="ghost-john">
+      <div class="ghost-glow"></div>
+      <div class="fig-wrap">
+        <!-- body -->
+        <div class="fb2" style="width:32px;height:48px;background:#c8f0ff40;border-radius:4px 4px 0 0;position:relative;">
+          <!-- static left arm -->
+          <div class="fa" style="top:5px;left:-11px;width:11px;height:30px;background:#c8f0ff40;transform:rotate(15deg)"></div>
+          <!-- WAVING right arm -->
+          <div class="fa wave-arm" style="top:2px;right:-14px;width:11px;height:30px;background:#c8f0ff60;transform-origin:0 0;"></div>
+        </div>
+        <!-- bald head glowing -->
+        <div class="fh" style="width:24px;height:24px;background:#c8f0ff50;top:-26px;left:4px;">
+          <div style="position:absolute;bottom:2px;left:0;width:6px;height:8px;background:#a0d0ee40;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;bottom:2px;right:0;width:6px;height:8px;background:#a0d0ee40;border-radius:0 0 3px 3px"></div>
+          <div style="position:absolute;top:0;left:5px;right:5px;height:5px;background:#d0e8ff30;border-radius:50% 50% 0 0"></div>
+        </div>
+        <!-- legs -->
+        <div class="fl" style="gap:3px;bottom:-26px">
+          <div class="fleg" style="width:13px;height:26px;background:#c8f0ff30"></div>
+          <div class="fleg" style="width:13px;height:26px;background:#c8f0ff30"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mya standing alone, looking up -->
+    <div id="mya-s4">
+      <div class="fig">
+        <div class="fb2" style="width:30px;height:48px;background:#1a1025;position:relative;">
+          <!-- arm raised looking up -->
+          <div class="fa" style="top:-5px;left:-13px;width:12px;height:32px;background:#1a1025;transform:rotate(-50deg);transform-origin:bottom right"></div>
+          <div class="fa" style="top:10px;right:-11px;width:12px;height:28px;background:#1a1025;transform:rotate(-10deg)"></div>
+        </div>
+        <div class="fh" style="width:26px;height:26px;background:#7a3a20;top:-28px;left:2px">
+          <div style="position:absolute;top:0;left:0;right:0;height:12px;background:#0a0505;border-radius:50% 50% 0 0"></div>
+          <div style="position:absolute;top:10px;left:-4px;width:5px;height:26px;background:#0a0505;border-radius:3px"></div>
+          <div style="position:absolute;top:34px;left:-4px;width:5px;height:5px;background:#0a0505;border-radius:50%"></div>
+          <div style="position:absolute;top:10px;right:-4px;width:5px;height:26px;background:#0a0505;border-radius:3px"></div>
+          <div style="position:absolute;top:34px;right:-4px;width:5px;height:5px;background:#0a0505;border-radius:50%"></div>
+        </div>
+        <div class="fl" style="gap:2px"><div class="fleg" style="width:12px;height:26px;background:#1a1525"></div><div class="fleg" style="width:12px;height:26px;background:#1a1525"></div></div>
+      </div>
+    </div>
+
+    <!-- Final words at TOP, well away from figures and captions -->
+    <div class="final-text" id="final-text">
+      "Keep telling the stories, Mya.<br>Someone's gotta remember."
+    </div>
+
+    <div class="subtitle" id="sub-s4"></div>
+  </div>
+</div>
+
+<div id="controls">
+  <div class="dot active" onclick="goScene(0)"></div>
+  <div class="dot" onclick="goScene(1)"></div>
+  <div class="dot" onclick="goScene(2)"></div>
+  <div class="dot" onclick="goScene(3)"></div>
+  <button id="btn-next" class="cbtn" onclick="nextScene()">Continue →</button>
+  <button id="btn-pause" class="cbtn" onclick="togglePause()">⏸ Pause</button>
+  <button class="cbtn" onclick="toggleMute()">♪ Music</button>
+  <button class="cbtn" onclick="toggleVoice()">🎙 Voice: <span id="v-label">ON</span></button>
+</div>
+
+<script>
+const synth = window.speechSynthesis;
+const SCENES = ['s1','s2','s3','s4'];
+let cur=0, activeScene=-1, voiceOn=true, muted=false, paused=false;
+let queueLines=[], queueIdx=0, queueSceneId='', pauseTimer=null;
+
+// ── PAUSE ──
+function togglePause(){
+  paused=!paused;
+  document.getElementById('btn-pause').textContent=paused?'▶ Resume':'⏸ Pause';
+  if(paused){
+    synth.cancel(); setInd(false);
+    if(pauseTimer){clearTimeout(pauseTimer);pauseTimer=null;}
+    if(gainNode) gainNode.gain.value=0;
+  } else {
+    if(gainNode) gainNode.gain.value=muted?0:0.11;
+    speakFromIdx(queueSceneId, queueIdx);
+  }
+}
+
+// ── VOICE ──
+function toggleVoice(){
+  voiceOn=!voiceOn;
+  document.getElementById('v-label').textContent=voiceOn?'ON':'OFF';
+  if(!voiceOn){synth.cancel();setInd(false);}
+}
+function setInd(on){ document.getElementById('narr-ind').classList.toggle('on',on); }
+
+function applyVoice(u,type){
+  const voices=synth.getVoices();
+  if(type==='mya'){
+    u.pitch=1.3;u.rate=0.9;u.volume=1.0;
+    const v=voices.find(v=>/samantha|karen|victoria|zira/i.test(v.name));
+    if(v) u.voice=v;
+  } else if(type==='papa'){
+    u.pitch=0.72;u.rate=0.80;u.volume=1.0;
+    const v=voices.find(v=>/daniel|alex|david|mark|james/i.test(v.name)&&!/female/i.test(v.name));
+    if(v) u.voice=v;
+  } else if(type==='harris'){
+    u.pitch=0.50;u.rate=0.72;u.volume=0.85;
+    const v=voices.find(v=>/daniel|david|mark/i.test(v.name));
+    if(v) u.voice=v;
+  } else if(type==='whisper'){
+    u.pitch=0.60;u.rate=0.65;u.volume=0.70;
+    const v=voices.find(v=>/daniel|alex|david/i.test(v.name));
+    if(v) u.voice=v;
+  }
+}
+
+function speakOne(text,type,cb){
+  if(!voiceOn){cb&&cb();return;}
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  applyVoice(u,type);
+  u.onstart=()=>setInd(true);
+  u.onend=()=>{setInd(false);cb&&cb();};
+  u.onerror=()=>{setInd(false);cb&&cb();};
+  synth.speak(u);
+}
+
+function speakFromIdx(sceneId,startIdx){
+  if(paused) return;
+  if(activeScene!==SCENES.indexOf(sceneId)) return;
+  queueSceneId=sceneId; queueIdx=startIdx;
+  if(startIdx>=queueLines.length) return;
+  const line=queueLines[startIdx];
+  const subEl=document.getElementById('sub-'+sceneId);
+  subEl.innerHTML=`<span class="spkr">${line.subSpkr}</span>${line.subTxt}`;
+  subEl.classList.add('show');
+  speakOne(line.text,line.voice,()=>{
+    if(paused) return;
+    pauseTimer=setTimeout(()=>{pauseTimer=null;speakFromIdx(sceneId,startIdx+1);},line.pauseAfter||400);
+  });
+}
+
+function runQueue(sceneId,lines){
+  synth.cancel();setInd(false);
+  if(pauseTimer){clearTimeout(pauseTimer);pauseTimer=null;}
+  queueLines=lines;queueIdx=0;queueSceneId=sceneId;
+  setTimeout(()=>speakFromIdx(sceneId,0),800);
+}
+
+// ── DIALOGUE ──
+const queues={
+  s1:[
+    {text:"Papa?",voice:'mya',subSpkr:'Mya',subTxt:'"Papa?"',pauseAfter:300},
+    {text:"Well, there's my FooFoo. Didn't expect to see you here.",voice:'papa',subSpkr:'Papa',subTxt:'"Well there\'s my FooFoo. Didn\'t expect to see you here."',pauseAfter:300},
+    {text:"Papa... do you know where you are?",voice:'mya',subSpkr:'Mya',subTxt:'"Papa… do you know where you are?"',pauseAfter:300},
+    {text:"Some kind of waiting room, I suppose. Feels like a place for goodbyes.",voice:'papa',subSpkr:'Papa',subTxt:'"Some kind of waiting room. Feels like a place for goodbyes."',pauseAfter:300},
+    {text:"Yeah. It is.",voice:'mya',subSpkr:'Mya',subTxt:'"Yeah. It is."',pauseAfter:400},
+    {text:"Whose service is this?",voice:'papa',subSpkr:'Papa',subTxt:'"Whose service is this?"',pauseAfter:300},
+    {text:"Yours. You passed away last night. The dementia... it finally took you.",voice:'mya',subSpkr:'Mya',subTxt:'"Yours. You passed away last night. The dementia… it finally took you."',pauseAfter:400},
+    {text:"You're playing tricks on me, aren't you?",voice:'papa',subSpkr:'Papa',subTxt:'"You\'re playing tricks on me, aren\'t you?"',pauseAfter:300},
+    {text:"No, Papa. I just needed to talk to you one last time.",voice:'mya',subSpkr:'Mya',subTxt:'"No, Papa. I just needed to talk to you one last time."',pauseAfter:300},
+  ],
+  s2:[
+    {text:"Glaziers.",voice:'harris',subSpkr:'Harris',subTxt:'"Glaziers…"',pauseAfter:600},
+    {text:"You can't stay. It's time, brother.",voice:'harris',subSpkr:'Harris',subTxt:'"You can\'t stay. It\'s time, brother."',pauseAfter:400},
+  ],
+  s3:[
+    {text:"You were my hero. You always told me stories. I never got to say how much you meant to me.",voice:'mya',subSpkr:'Mya',subTxt:'"You were my hero. I never got to say how much you meant to me."',pauseAfter:400},
+    {text:"Mya... you were my greatest joy.",voice:'papa',subSpkr:'Papa',subTxt:'"Mya… you were my greatest joy."',pauseAfter:400},
+    {text:"I love you, Papa.",voice:'mya',subSpkr:'Mya',subTxt:'"I love you, Papa."',pauseAfter:500},
+    {text:"I love you too, FooFoo.",voice:'whisper',subSpkr:'Papa',subTxt:'"I love you too, FooFoo."',pauseAfter:300},
+  ],
+  s4:[
+    {text:"Goodbye, Papa.",voice:'mya',subSpkr:'Mya',subTxt:'"Goodbye, Papa."',pauseAfter:1000},
+    {text:"Keep telling the stories, Mya. Someone's gotta remember.",voice:'whisper',subSpkr:'Papa (whisper)',subTxt:'"Keep telling the stories, Mya. Someone\'s gotta remember."',pauseAfter:0},
+  ]
+};
+
+// ── AUDIO ──
+let actx,gainNode,musicNodes=[];
+function toggleMute(){muted=!muted;if(gainNode)gainNode.gain.value=(muted||paused)?0:0.11;}
+function stopMusic(){musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[];}
+function piano(f,s,dur,vol=0.22){
+  if(!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,actx.currentTime+s);
+  g.gain.linearRampToValueAtTime(vol,actx.currentTime+s+0.05);
+  g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+s+dur);
+  o.connect(g);g.connect(gainNode);o.start(actx.currentTime+s);o.stop(actx.currentTime+s+dur+0.1);
+  musicNodes.push(o);
+}
+function padNote(f,dur,vol=0.04){
+  if(!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,actx.currentTime);
+  g.gain.linearRampToValueAtTime(vol,actx.currentTime+2);
+  g.gain.linearRampToValueAtTime(vol,actx.currentTime+dur-2);
+  g.gain.linearRampToValueAtTime(0,actx.currentTime+dur);
+  o.connect(g);g.connect(gainNode);o.start();o.stop(actx.currentTime+dur);
+  musicNodes.push(o);
+}
+function rainNoise(){
+  if(!actx)return;
+  const buf=actx.createBuffer(1,actx.sampleRate*10,actx.sampleRate);
+  const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*0.22;
+  const src=actx.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=3000;f.Q.value=0.5;
+  const g=actx.createGain();g.gain.value=0.35;
+  src.connect(f);f.connect(g);g.connect(gainNode);src.start();musicNodes.push(src);
+}
+function bellTones(){[523,659,784].forEach((f,i)=>piano(f,i*0.35,5,0.32));}
+function playMusic(idx){
+  stopMusic();if(!actx)return;
+  if(idx===0){[130.8,155.6,185,220,246.9,220,185,155.6].forEach((f,i)=>piano(f,i*1.0,2.8,0.18));padNote(65.4,20,0.03);}
+  else if(idx===1){rainNoise();[55,73.4,82.4].forEach(f=>padNote(f,22,0.045));[110,138.6].forEach((f,i)=>piano(f,i*2.5+1,3.5,0.10));}
+  else if(idx===2){[329.6,293.7,261.6,220,246.9,261.6,293.7,329.6].forEach((f,i)=>piano(f,i*1.2,3,0.16));padNote(130.8,20,0.028);}
+  else if(idx===3){setTimeout(bellTones,1200);[523.3,659.3,783.9,659.3,523.3].forEach((f,i)=>piano(f,i*2.5+3.5,4.5,0.14));padNote(261.6,24,0.022);}
+}
+
+// ── SCENE 4 ANIMATIONS ──
+function runScene4(){
+  const gj=document.getElementById('ghost-john');
+  const hg=document.getElementById('heaven-glow');
+  const ft=document.getElementById('final-text');
+  const br=document.getElementById('bell-r');
+
+  // reset
+  gj.style.opacity=0; gj.style.animation='';
+  gj.style.bottom='28%';
+  hg.style.opacity=0;
+  ft.style.opacity=0;
+  br.style.animation='';
+
+  // 1. Bell
+  setTimeout(()=>{ br.style.animation='bellA 3s ease forwards'; },1000);
+
+  // 2. Ghost John appears
+  setTimeout(()=>{ gj.style.opacity=1; },2000);
+
+  // 3. Heaven glow fades in
+  setTimeout(()=>{ hg.style.opacity=1; },3000);
+
+  // 4. Star particles
+  setTimeout(spawnStars,3200);
+
+  // 5. Wind leaves
+  setTimeout(spawnLeaves,3500);
+
+  // 6. Ghost rises after waving a bit
+  setTimeout(()=>{
+    gj.style.transition='none';
+    gj.style.animation='riseUp 4s ease-in forwards';
+  },5500);
+
+  // 7. Final words appear AFTER ghost is gone and captions are done
+  setTimeout(()=>{ ft.style.opacity=1; },9500);
+}
+
+function spawnStars(){
+  const c=document.getElementById('star-container'); c.innerHTML='';
+  for(let i=0;i<18;i++){
+    setTimeout(()=>{
+      const s=document.createElement('div'); s.className='star-p';
+      const sz=2+Math.random()*3;
+      s.style.cssText=`width:${sz}px;height:${sz}px;left:${30+Math.random()*40}%;bottom:${40+Math.random()*30}%;animation-duration:${3+Math.random()*3}s;animation-delay:0s`;
+      c.appendChild(s); setTimeout(()=>s.remove(),6000);
+    },i*300);
+  }
+}
+
+function spawnLeaves(){
+  const c=document.getElementById('wind-leaves'); c.innerHTML='';
+  for(let i=0;i<12;i++){
+    setTimeout(()=>{
+      const l=document.createElement('div');
+      l.style.cssText=`position:absolute;width:${6+Math.random()*8}px;height:${4+Math.random()*5}px;background:#3a5a2a;border-radius:0 80% 0 80%;top:${30+Math.random()*40}%;left:-20px;animation:leafW ${2+Math.random()*2.5}s linear forwards`;
+      c.appendChild(l); setTimeout(()=>l.remove(),5000);
+    },i*250);
+  }
+}
+
+// ── SCENE ENGINE ──
+function showScene(idx){
+  paused=false;
+  document.getElementById('btn-pause').textContent='⏸ Pause';
+  if(gainNode) gainNode.gain.value=muted?0:0.11;
+  synth.cancel(); setInd(false);
+  if(pauseTimer){clearTimeout(pauseTimer);pauseTimer=null;}
+  activeScene=idx;
+  SCENES.forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===idx));
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  document.querySelectorAll('.subtitle').forEach(el=>{el.classList.remove('show');el.innerHTML='';});
+  cur=idx; playMusic(idx);
+
+  if(idx===0){
+    setTimeout(()=>document.getElementById('mya-s1').style.opacity=1,1800);
+    document.getElementById('btn-next').style.display='';
+    runQueue('s1',queues.s1);
+  } else if(idx===1){
+    setupRain();
+    ['gh1','gh2','gh3'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).style.opacity=[1,.7,.4][i],1500+i*900));
+    document.getElementById('btn-next').style.display='';
+    runQueue('s2',queues.s2);
+  } else if(idx===2){
+    setTimeout(()=>document.getElementById('papa-s3').style.opacity=0,18000);
+    document.getElementById('btn-next').style.display='';
+    runQueue('s3',queues.s3);
+  } else if(idx===3){
+    document.getElementById('btn-next').style.display='none';
+    runScene4();
+    runQueue('s4',queues.s4);
+  }
+}
+
+function setupRain(){
+  const c=document.getElementById('rain-c');c.innerHTML='';
+  for(let i=0;i<65;i++){
+    const d=document.createElement('div');d.className='rdrop';
+    d.style.left=Math.random()*100+'%';d.style.height=(28+Math.random()*42)+'px';
+    d.style.animationDuration=(.5+Math.random()*.8)+'s';d.style.animationDelay=(-Math.random()*2)+'s';
+    d.style.opacity=.25+Math.random()*.4;c.appendChild(d);
+  }
+}
+
+function nextScene(){if(cur<SCENES.length-1)fadeTransition(()=>showScene(cur+1));}
+function goScene(idx){if(idx!==cur)fadeTransition(()=>showScene(idx));}
+function fadeTransition(cb){
+  const ov=document.getElementById('overlay');
+  ov.style.transition='opacity 0.8s ease';ov.style.opacity=1;
+  setTimeout(()=>{cb();setTimeout(()=>ov.style.opacity=0,80);},900);
+}
+
+function startStory(){
+  actx=new(window.AudioContext||window.webkitAudioContext)();
+  gainNode=actx.createGain();gainNode.gain.value=0.11;gainNode.connect(actx.destination);
+  synth.getVoices();
+  const tc=document.getElementById('title-card');
+  tc.style.transition='opacity 1.5s ease';tc.style.opacity=0;
+  setTimeout(()=>tc.style.display='none',1600);
+  const ov=document.getElementById('overlay');
+  ov.style.transition='opacity 1.5s ease';
+  setTimeout(()=>ov.style.opacity=0,200);
+  showScene(0);
+}
+window.speechSynthesis.onvoiceschanged=()=>synth.getVoices();
+</script>
+</body>
+</html>
